@@ -114,6 +114,7 @@ input.ok:checked{counter-increment:sec total}
 .res .tot{display:block}
 .reset{-webkit-appearance:none;border:0;background:#ff6b4a;color:#fff;font-size:18px;font-weight:bold;padding:12px 20px;border-radius:14px;margin-top:10px;font-family:inherit}
 .score{position:fixed;left:0;right:0;bottom:0;background:#0f5c5a;color:#fff;text-align:center;padding:10px;font-size:18px;font-weight:bold}
+@media (max-width:520px){body{font-size:17px}h1{font-size:28px}.nav a{padding:8px 10px;margin:3px;font-size:15px}.q{padding:12px}.p{font-size:18px}.w{font-size:28px}.e{font-size:30px}.s{font-size:20px}.o label{font-size:19px;padding:8px 12px;min-width:50px}.big .o label{font-size:28px;min-width:90px;padding:12px 16px}}
 .score:after{content:counter(total);color:#ffc93c;font-size:24px;margin-left:6px}
 '''
 # red mark for chosen wrong option, by position
@@ -133,7 +134,7 @@ page='''<!DOCTYPE html>
 <style>%s</style>
 </head>
 <body>
-<div class="head"><a href="index.html" class="back">&larr; Totes les assignatures</a><h1>Repassem el <span>valencià!</span></h1><div class="nav">%s</div></div>
+<div class="head"><a href="../index.html" class="back">&larr; Tornar a la portada</a><h1>Llengua · <span>3r de Primària</span></h1><div class="nav">%s</div></div>
 <div class="wrap">
 <div class="rule" style="margin-top:14px">Toca la resposta correcta. Si encertes es posa <b class="y">verd</b>; si no, et diu la bona. Baix de tot vas veient els teus encerts.</div>
 %s
@@ -141,5 +142,5 @@ page='''<!DOCTYPE html>
 <div class="score">Encerts totals (de %d):</div>
 </body>
 </html>'''%(css,nav,body,tot)
-open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','valencia.html'),'w').write(page)
+open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','3-primaria','llengua.html'),'w').write(page)
 print(tot)
