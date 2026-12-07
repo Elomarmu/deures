@@ -36,6 +36,8 @@ h2{font-size:30px;margin:30px 0 4px;color:#16325c}
 #lang{position:absolute;left:-9999px}
 .langbtn{display:inline-block;cursor:pointer;background:#fff;color:#16325c;font-weight:bold;font-size:15px;padding:7px 14px;border-radius:30px;margin:0 0 12px;border:2px solid #ffc93c}
 .langbtn:before{content:"A/a ";color:#ff6b4a}
+.langbtn.fixed{position:fixed;top:10px;right:10px;z-index:20;margin:0;-webkit-box-shadow:0 3px 10px rgba(0,0,0,.25);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.hero{padding-top:58px !important}
 .foot{text-align:center;color:#8a95a3;font-size:14px;margin-top:22px}
 @media (min-width:900px){h1{font-size:68px}.sub{font-size:23px}.wrap{max-width:820px}}
 @media (max-width:520px){.art{border-radius:16px;border-width:3px}.hero{padding-bottom:20px}h1{font-size:40px}.sub{font-size:18px}.school{font-size:13px}.likes{margin-top:-12px}.chip{font-size:15px;padding:7px 12px}h2{font-size:26px}.sub-card{padding:14px 44px 14px 80px}.sub-card .ic{left:14px;top:14px;width:50px;height:50px;line-height:50px;font-size:24px}.sub-card b{font-size:22px}.sub-card span{font-size:15px}.sub-card .ic span{color:#fff}
@@ -45,7 +47,7 @@ h2{font-size:30px;margin:30px 0 4px;color:#16325c}
 <body>
 <input type="checkbox" id="lang">
 <div class="hero">
-  <label for="lang" class="langbtn"><span class="va">Castellano</span><span class="es">Valencià</span></label><br>
+  <label for="lang" class="langbtn fixed"><span class="va">Castellano</span><span class="es">Valencià</span></label>
   <span class="school">COL·LEGI TOMBATOSSALS</span>
   <h1>Hola, <span>Maria!</span></h1>
   <p class="sub"><span class="va">Els meus deures de 3r de Primària</span><span class="es">Mis deberes de 3º de Primaria</span></p>

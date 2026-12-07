@@ -65,6 +65,15 @@ css += '''.es{display:none}
 #lang{position:absolute;left:-9999px}
 .langbtn{display:inline-block;cursor:pointer;background:#fff;color:#16325c;font-weight:bold;font-size:15px;padding:7px 14px;border-radius:30px;margin:0 0 10px;border:2px solid #ffc93c}
 .langbtn:before{content:"A/a ";color:#ff6b4a}
+.head{padding-bottom:16px}
+.bar{position:-webkit-sticky;position:sticky;top:0;z-index:20;background:#16325c;padding:8px 10px 6px;-webkit-box-shadow:0 3px 10px rgba(0,0,0,.25);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.bar .top{overflow:hidden;max-width:820px;margin:0 auto}
+.bar .back{float:left;display:inline-block;color:#fff;font-weight:bold;font-size:16px;padding:7px 4px;margin:0;text-decoration:none}
+.bar .langbtn{float:right;margin:0}
+.bar .nav{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;text-align:center;margin-top:6px;padding-bottom:2px}
+.bar .nav a{padding:7px 12px;margin:2px 3px;font-size:15px}
+.anchor{display:block;position:relative;top:-120px;visibility:hidden}
+@media (min-width:700px){.bar .nav{white-space:normal}}
 button.reset{-webkit-appearance:none}
 '''
 for i in range(4):
@@ -75,7 +84,7 @@ def pagina(title, h1, SEC, out, intro='', lang='va'):
     """SEC: llista de (id, (nom_va, nom_es), (regla_va, regla_es), preguntes). lang: idioma inicial de la pàgina."""
     tot = sum(len(x[3]) for x in SEC)
     nav = ''.join('<a href="#%s">%s</a>' % (x[0], T(*x[1])) for x in SEC)
-    body = ''.join('<form id="%s"><h2>%s</h2><div class="rule">%s</div>%s<div class="res">%s</div><button type="reset" class="reset">%s</button></form>'
+    body = ''.join('<span class="anchor" id="%s"></span><form><h2>%s</h2><div class="rule">%s</div>%s<div class="res">%s</div><button type="reset" class="reset">%s</button></form>'
                    % (sid, T(*name), T(*rule), ''.join(qs), T('Encerts en «%s» (de %d):' % (name[0], len(qs)), 'Aciertos en «%s» (de %d):' % (name[1], len(qs))),
                       T('Esborra i torna a començar', 'Borrar y volver a empezar')) for sid, name, rule, qs in SEC)
     page = """<!DOCTYPE html>
@@ -88,14 +97,15 @@ def pagina(title, h1, SEC, out, intro='', lang='va'):
 </head>
 <body>
 <input type="checkbox" id="lang"%s>
-<div class="head"><label for="lang" class="langbtn">%s</label><a href="../index.html" class="back">%s</a><h1>%s</h1><div class="nav">%s</div></div>
+<div class="head"><h1>%s</h1></div>
+<div class="bar"><div class="top"><a href="../index.html" class="back">%s</a><label for="lang" class="langbtn">%s</label></div><div class="nav">%s</div></div>
 <div class="wrap">
 <div class="rule" style="margin-top:14px">%s%s</div>
 %s
 </div>
 <div class="score">%s</div>
 </body>
-</html>""" % (title, css, ' checked' if lang == 'es' else '', T('Castellano', 'Valencià'), T('&larr; Tornar a la portada', '&larr; Volver a la portada'), h1, nav,
+</html>""" % (title, css, ' checked' if lang == 'es' else '', h1, T('&larr; Portada', '&larr; Portada'), T('Castellano', 'Valencià'), nav,
               T('Toca la resposta correcta. Si encertes es posa <b class="y">verd</b>; si no, et diu la bona. Baix de tot vas veient els teus encerts.',
                 'Toca la respuesta correcta. Si aciertas se pone <b class="y">verde</b>; si no, te dice la buena. Abajo del todo vas viendo tus aciertos.'),
               intro, body, tot and T('Encerts totals (de %d):' % tot, 'Aciertos totales (de %d):' % tot))
