@@ -98,7 +98,7 @@ def pagina(title, h1, SEC, out, intro='', lang='va'):
 <body>
 <input type="checkbox" id="lang"%s>
 <div class="head"><h1>%s</h1></div>
-<div class="bar"><div class="top"><a href="../index.html" class="back">%s</a><label for="lang" class="langbtn">%s</label></div><div class="nav">%s</div></div>
+<div class="bar"><div class="top"><a href="../" class="back">%s</a><label for="lang" class="langbtn">%s</label></div><div class="nav">%s</div></div>
 <div class="wrap">
 <div class="rule" style="margin-top:14px">%s%s</div>
 %s
