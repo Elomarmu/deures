@@ -91,6 +91,7 @@ def pagina(title, h1, SEC, out, intro='', lang='va'):
 <html lang="ca">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <style>%s</style>
@@ -98,7 +99,7 @@ def pagina(title, h1, SEC, out, intro='', lang='va'):
 <body>
 <input type="checkbox" id="lang"%s>
 <div class="head"><h1>%s</h1></div>
-<div class="bar"><div class="top"><a href="../" class="back">%s</a><label for="lang" class="langbtn">%s</label></div><div class="nav">%s</div></div>
+<div class="bar"><div class="top"><a href="../?v=202612071301" class="back">%s</a><label for="lang" class="langbtn">%s</label></div><div class="nav">%s</div></div>
 <div class="wrap">
 <div class="rule" style="margin-top:14px">%s%s</div>
 %s
