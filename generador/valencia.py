@@ -1,6 +1,11 @@
-import random, html
+# Genera 3-primaria/llengua.html: Valencià (HTML + CSS, sense JavaScript)
+# El botó d'idioma tradueix instruccions i pistes, mai les paraules que s'han d'aprendre.
+import os, sys, random
+sys.path.insert(0, os.path.dirname(__file__))
+from comu import q, E, T, shuffled, pagina
 random.seed(7)
-E=html.escape
+OUT = os.path.join(os.path.dirname(__file__), '..', '3-primaria', 'llengua.html')
+
 BV=[('🐴','ca_all','v','cavall','Animal que galopa','En castellà «caballo», en valencià amb v!'),
 ('🐄','_aca','v','vaca','Ens dona llet',''),('🐂','_ou','b','bou','El mascle de la vaca',''),
 ('📚','lli_re','b','llibre','El llegim a l\'escola',''),('🚲','_icicleta','b','bicicleta','Té dues rodes i pedals',''),
@@ -41,106 +46,74 @@ SIN=[('content','alegre'),('petit','menut'),('xiquet','nen'),('ràpid','veloç')
 ANT=[('alt','baix'),('gran','xicotet'),('fred','calent'),('obrir','tancar'),('dia','nit'),('content','trist'),('ràpid','lent'),
 ('ple','buit'),('net','brut'),('nou','vell'),('entrar','eixir'),('pujar','baixar'),('fort','feble'),('riure','plorar')]
 
-n=[0]
-def q(prompt,opts,correct,sol,big=False):
-    n[0]+=1;k='q%d'%n[0]
-    ins=''.join('<input type="radio" name="%s" id="%s%d" class="%s">'%(k,k,i,'ok' if o==correct else 'ko') for i,o in enumerate(opts))
-    lbs=''.join('<label for="%s%d"%s>%s</label>'%(k,i,' class="c"' if o==correct else '',E(o)) for i,o in enumerate(opts))
-    return '<div class="q%s">%s<div class="p">%s</div><div class="o">%s</div><div class="sol">%s</div></div>'%(' big' if big else '',ins,prompt,lbs,sol)
-def letter(d,opts):
-    emo,w,a,full,hint,note=d
-    word=E(w).replace('_','<u>?</u>')
-    p='<span class="w">%s%s</span><span class="h">Pista: %s</span>'%(('<span class="e">%s</span> '%emo) if emo else '',word,E(hint))
-    return q(p,opts,a,'<b class="y">Molt bé!</b><b class="n">Quasi!</b> S\'escriu <b>%s</b>.%s'%(E(full),(' <i>%s</i>'%E(note)) if note else ''),True)
-def pair(L,label):
-    out=[]
-    for p in L:
-        r=random.random()<.5;w,a=(p[1],p[0]) if r else p
-        pool=[x for pp in L if pp!=p for x in pp];random.shuffle(pool)
-        o=[a]+pool[:3];random.shuffle(o)
-        out.append(q('Quin és el %s de <span class="w">%s</span>?'%(label,E(w)),o,a,'<b class="y">Molt bé!</b><b class="n">Quasi!</b> %s → <b>%s</b>'%(E(w),E(a))))
-    random.shuffle(out);return out
-SEC=[]
-bv=[letter(d,['b','v']) for d in BV];random.shuffle(bv)
-SEC.append(('bv','B o V','En valencià, algunes paraules no s\'escriuen com en castellà: <b>cavall, advocat, prova, avorrit</b> van amb <b>v</b>, i <b>mòbil</b> va amb <b>b</b>.',bv))
-rr=[letter(d,['r','rr']) for d in RR];random.shuffle(rr)
-SEC.append(('rr','R o RR','A principi de paraula, sempre <b>r</b> (rata). Entre vocals: so suau → <b>r</b> (pera); so fort → <b>rr</b> (terra).',rr))
-adj=[]
-for s,a in FIND:
-    adj.append(q('Quin és l\'adjectiu? <span class="s">%s</span>'%E(s),s.rstrip('.').split(' '),a,'<b class="y">Molt bé!</b><b class="n">Quasi!</b> L\'adjectiu és <b>%s</b>: diu com és el nom.'%E(a)))
-for s,b,a,o in FEM:
-    oo=[a]+o;random.shuffle(oo)
-    adj.append(q('Posa «%s» en femení: <span class="s">%s</span>'%(E(b),E(s)),oo,a,'<b class="y">Molt bé!</b><b class="n">Quasi!</b> %s'%E(s.replace('___',a))))
-for w in WHICH:
-    oo=w[:];random.shuffle(oo)
-    adj.append(q('Quina paraula és un adjectiu?',oo,w[0],'<b class="y">Molt bé!</b><b class="n">Quasi!</b> <b>%s</b> és l\'adjectiu: diu com és una cosa.'%E(w[0])))
-random.shuffle(adj)
-SEC.append(('adj','Adjectius','L\'adjectiu diu <b>com és</b> una cosa (gran, blau, content). Canvia si el nom és femení o plural: <b>gat negre → gata negra</b>.',adj))
-SEC.append(('sin','Sinònims','Paraules que volen dir <b>el mateix</b>: petit = menut.',pair(SIN,'sinònim')))
-SEC.append(('ant','Antònims','Paraules que volen dir <b>el contrari</b>: alt ↔ baix.',pair(ANT,'antònim')))
 
-css='''
-body{margin:0;background:#fff8e6;color:#1d2b2a;font-family:"Trebuchet MS",Helvetica,Arial,sans-serif;font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%;counter-reset:total}
-.head{background:#0f5c5a;color:#fff;padding:18px 16px 14px;text-align:center}
-.back{color:#fff;display:block;margin-bottom:8px;font-size:17px}
-h1{margin:0 0 10px;font-size:34px;line-height:1.1}
-h1 span{color:#ffc93c}
-.nav a{display:inline-block;background:#ffc93c;color:#1d2b2a;text-decoration:none;font-weight:bold;padding:10px 14px;margin:4px;border-radius:12px}
-.wrap{max-width:820px;margin:0 auto;padding:10px 14px 90px}
-form{counter-reset:sec;margin:0}
-h2{font-size:28px;margin:28px 0 8px;color:#0f5c5a}
-.rule{background:#f1ead6;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:17px}
-.q{background:#fff;border-radius:18px;padding:14px 16px 12px;margin:0 0 14px;border:2px solid #efe6cf}
-.q input{position:absolute;left:-9999px}
-.p{font-size:20px;margin-bottom:10px}
-.w{font-size:34px;font-weight:bold;letter-spacing:1px;display:inline-block;margin-right:8px}
+ES = {"Color de l'herba": 'Color de la hierba', "El llegim a l'escola": 'Lo leemos en el cole', "Moure's amb la música": 'Moverse con la música',
+      "Porta la casa a l'esquena": 'Lleva la casa a cuestas', "S'hi escolta música": 'Se escucha música', 'Aigua que baixa de la muntanya': 'Agua que baja de la montaña',
+      'Aire que bufa fort': 'Aire que sopla fuerte', 'Anar molt de pressa': 'Ir muy deprisa', 'Animal amb cua llarga': 'Animal con cola larga', 'Animal astut': 'Animal astuto',
+      'Animal que galopa': 'Animal que galopa', 'Color de la maduixa': 'Color de la fresa', 'Color del cel': 'Color del cielo', 'Edifici molt alt': 'Edificio muy alto',
+      'El mascle de la vaca': 'El macho de la vaca', 'El pare del pare o de la mare': 'El padre del padre o de la madre', 'El planeta on vivim': 'El planeta donde vivimos',
+      'El rellotge ens la diu': 'El reloj nos la dice', 'Els tenim a la boca': 'Los tenemos en la boca', 'Ens dona llet': 'Nos da leche', 'Fa mel': 'Hace miel',
+      'Flor amb espines': 'Flor con espinas', 'Fruita valenciana': 'Fruta valenciana', 'Fruita': 'Fruta', 'Hi portem coses': 'Llevamos cosas dentro',
+      'Instrument amb arc': 'Instrumento con arco', 'Instrument de cordes': 'Instrumento de cuerdas', 'La porten els barcs': 'La llevan los barcos', 'Mana en un país': 'Manda en un país',
+      'Metall molt dur': 'Metal muy duro', 'Moltes muntanyes juntes': 'Muchas montañas juntas', 'Navega per la mar': 'Navega por el mar', 'On escriu la mestra': 'Donde escribe la maestra',
+      'Per a fer paella': 'Para hacer paella', 'Per a seure': 'Para sentarse', 'Per on passen els cotxes': 'Por donde pasan los coches', 'Prendre aigua': 'Tomar agua',
+      'Quan no tens res a fer': 'Cuando no tienes nada que hacer', 'Sabata alta': 'Zapato alto', 'Telèfon de butxaca': 'Teléfono de bolsillo', 'Treballa als jutjats': 'Trabaja en los juzgados',
+      'Té dues rodes i pedals': 'Tiene dos ruedas y pedales', 'Té tronc, branques i fulles': 'Tiene tronco, ramas y hojas', 'Ulls, nas i boca': 'Ojos, nariz y boca', 'Un examen': 'Un examen', 'Vola pel cel': 'Vuela por el cielo',
+      'A principi de paraula sempre una sola r.': 'Al principio de palabra siempre una sola r.', 'Entre vocals, so suau: una r.': 'Entre vocales, sonido suave: una r.',
+      'Entre vocals, so fort: rr.': 'Entre vocales, sonido fuerte: rr.'}
+def es_note(n):
+    if n.startswith('En castellà'):
+        return n.replace('En castellà', 'En castellano').replace('en valencià amb', 'en valenciano con')
+    return ES.get(n, n)
+
+def letter(d, opts):
+    emo, w, a, full, hint, note = d
+    word = E(w).replace('_', '<u>?</u>')
+    p = '<span class="w">%s%s</span><span class="h">%s</span>' % (('<span class="e">%s</span> ' % emo) if emo else '', word, T('Pista: ' + E(hint), 'Pista: ' + E(ES.get(hint, hint))))
+    nt = (' <i>%s</i>' % T(E(note), E(es_note(note)))) if note else ''
+    return q(p, opts, a, T('S\'escriu <b>%s</b>.' % E(full), 'Se escribe <b>%s</b>.' % E(full)) + nt, True)
+
+def pair(L, va, es):
+    out = []
+    for p in L:
+        r = random.random() < .5; w, a = (p[1], p[0]) if r else p
+        pool = [x for pp in L if pp != p for x in pp]; random.shuffle(pool)
+        o = [a] + pool[:3]; random.shuffle(o)
+        out.append(q(T('Quin és el %s de <span class="w">%s</span>?' % (va, E(w)), '¿Cuál es el %s de <span class="w">%s</span>?' % (es, E(w))), o, a, '%s → <b>%s</b>' % (E(w), E(a))))
+    random.shuffle(out); return out
+
+bv = [letter(d, ['b', 'v']) for d in BV]; random.shuffle(bv)
+rr = [letter(d, ['r', 'rr']) for d in RR]; random.shuffle(rr)
+adj = []
+for s, a in FIND:
+    adj.append(q(T('Quin és l\'adjectiu?', '¿Cuál es el adjetivo?') + ' <span class="s">%s</span>' % E(s), s.rstrip('.').split(' '), a,
+                 T('L\'adjectiu és <b>%s</b>: diu com és el nom.' % E(a), 'El adjetivo es <b>%s</b>: dice cómo es el nombre.' % E(a))))
+for s, b, a, o in FEM:
+    oo = [a] + o; random.shuffle(oo)
+    adj.append(q(T('Posa «%s» en femení:' % E(b), 'Pon «%s» en femenino:' % E(b)) + ' <span class="s">%s</span>' % E(s), oo, a, E(s.replace('___', a))))
+for w in WHICH:
+    oo = w[:]; random.shuffle(oo)
+    adj.append(q(T('Quina paraula és un adjectiu?', '¿Qué palabra es un adjetivo?'), oo, w[0],
+                 T('<b>%s</b> és l\'adjectiu: diu com és una cosa.' % E(w[0]), '<b>%s</b> es el adjetivo: dice cómo es una cosa.' % E(w[0]))))
+random.shuffle(adj)
+
+SEC = [('bv', ('B o V', 'B o V'),
+        ('En valencià, algunes paraules no s\'escriuen com en castellà: <b>cavall, advocat, prova, avorrit</b> van amb <b>v</b>, i <b>mòbil</b> va amb <b>b</b>.',
+         'En valenciano, algunas palabras no se escriben como en castellano: <b>cavall, advocat, prova, avorrit</b> van con <b>v</b>, y <b>mòbil</b> va con <b>b</b>.'), bv),
+       ('rr', ('R o RR', 'R o RR'),
+        ('A principi de paraula, sempre <b>r</b> (rata). Entre vocals: so suau → <b>r</b> (pera); so fort → <b>rr</b> (terra).',
+         'Al principio de palabra, siempre <b>r</b> (rata). Entre vocales: sonido suave → <b>r</b> (pera); sonido fuerte → <b>rr</b> (terra).'), rr),
+       ('adj', ('Adjectius', 'Adjetivos'),
+        ('L\'adjectiu diu <b>com és</b> una cosa (gran, blau, content). Canvia si el nom és femení o plural: <b>gat negre → gata negra</b>.',
+         'El adjetivo dice <b>cómo es</b> una cosa (gran, blau, content). Cambia si el nombre es femenino o plural: <b>gat negre → gata negra</b>.'), adj),
+       ('sin', ('Sinònims', 'Sinónimos'), ('Paraules que volen dir <b>el mateix</b>: petit = menut.', 'Palabras que significan <b>lo mismo</b>: petit = menut.'), pair(SIN, 'sinònim', 'sinónimo')),
+       ('ant', ('Antònims', 'Antónimos'), ('Paraules que volen dir <b>el contrari</b>: alt ↔ baix.', 'Palabras que significan <b>lo contrario</b>: alt ↔ baix.'), pair(ANT, 'antònim', 'antónimo'))]
+
+import comu
+comu.css += '''.w{font-size:34px;font-weight:bold;letter-spacing:1px;display:inline-block;margin-right:8px}
 .e{font-size:38px}
-.h{display:block;font-size:16px;color:#5b6b69}
-.s{display:block;font-size:24px;margin-top:4px}
 u{text-decoration:none;color:#ff6b4a;border-bottom:4px solid #ff6b4a;padding:0 4px}
-.o label{display:inline-block;cursor:pointer;background:#fff;border:3px solid #e2d8bd;border-radius:14px;padding:10px 16px;margin:0 8px 8px 0;font-size:22px;font-weight:bold;min-width:60px;text-align:center}
 .big .o label{font-size:34px;min-width:110px;padding:14px 20px}
-.sol{display:none;font-size:18px;margin-top:4px}
-.sol i{color:#5b6b69}
-.sol .y,.sol .n{display:none;margin-right:6px}
-.y{color:#1f9d55}.n{color:#d63b2a}
-input:checked ~ .sol{display:block}
-input.ok:checked ~ .sol .y{display:inline}
-input.ko:checked ~ .sol .n{display:inline}
-input:checked ~ .o label.c{background:#1f9d55;border-color:#1f9d55;color:#fff}
-input.ok:checked{counter-increment:sec total}
-.res{background:#0f5c5a;color:#fff;border-radius:16px;padding:14px 16px;font-size:20px;text-align:center}
-.res:after{content:counter(sec);font-size:30px;font-weight:bold;color:#ffc93c;margin:0 6px}
-.res .tot{display:block}
-.reset{-webkit-appearance:none;border:0;background:#ff6b4a;color:#fff;font-size:18px;font-weight:bold;padding:12px 20px;border-radius:14px;margin-top:10px;font-family:inherit}
-.score{position:fixed;left:0;right:0;bottom:0;background:#0f5c5a;color:#fff;text-align:center;padding:10px;font-size:18px;font-weight:bold}
-@media (max-width:520px){body{font-size:17px}h1{font-size:28px}.nav a{padding:8px 10px;margin:3px;font-size:15px}.q{padding:12px}.p{font-size:18px}.w{font-size:28px}.e{font-size:30px}.s{font-size:20px}.o label{font-size:19px;padding:8px 12px;min-width:50px}.big .o label{font-size:28px;min-width:90px;padding:12px 16px}}
-.score:after{content:counter(total);color:#ffc93c;font-size:24px;margin-left:6px}
+@media (max-width:520px){.w{font-size:28px}.e{font-size:30px}.big .o label{font-size:28px;min-width:90px;padding:12px 16px}}
 '''
-# red mark for chosen wrong option, by position
-for i in range(4):
-    css+='input.ko:nth-of-type(%d):checked ~ .o label:nth-of-type(%d){background:#d63b2a;border-color:#d63b2a;color:#fff}\n'%(i+1,i+1)
-tot=sum(len(s[3]) for s in SEC)
-nav=''.join('<a href="#%s">%s</a>'%(s[0],s[1]) for s in SEC)
-body=''
-for sid,name,rule,qs in SEC:
-    body+='<form id="%s"><h2>%s</h2><div class="rule">%s</div>%s<div class="res">Encerts en «%s» (de %d):</div><input type="reset" class="reset" value="Esborra i torna a començar"></form>'%(sid,name,rule,''.join(qs),name,len(qs))
-page='''<!DOCTYPE html>
-<html lang="ca">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repassem el valencià</title>
-<style>%s</style>
-</head>
-<body>
-<div class="head"><a href="../index.html" class="back">&larr; Tornar a la portada</a><h1>Llengua · <span>3r de Primària</span></h1><div class="nav">%s</div></div>
-<div class="wrap">
-<div class="rule" style="margin-top:14px">Toca la resposta correcta. Si encertes es posa <b class="y">verd</b>; si no, et diu la bona. Baix de tot vas veient els teus encerts.</div>
-%s
-</div>
-<div class="score">Encerts totals (de %d):</div>
-</body>
-</html>'''%(css,nav,body,tot)
-open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','3-primaria','llengua.html'),'w').write(page)
-print(tot)
+print(pagina('Llengua · 3r de Primària', T('Llengua · <span>3r de Primària</span>', 'Lengua (valenciano) · <span>3º de Primaria</span>'), SEC, OUT))

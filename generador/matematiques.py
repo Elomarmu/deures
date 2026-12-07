@@ -1,21 +1,13 @@
 # Genera 3-primaria/matematiques.html (HTML + CSS, sense JavaScript)
-import random, html, os
+import random, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
 random.seed(11)
-E = html.escape
 OUT = os.path.join(os.path.dirname(__file__), '..', '3-primaria', 'matematiques.html')
 
-n = [0]
-def q(prompt, opts, correct, sol, big=False):
-    n[0] += 1; k = 'q%d' % n[0]
-    ins = ''.join('<input type="radio" name="%s" id="%s%d" class="%s">' % (k, k, i, 'ok' if o == correct else 'ko') for i, o in enumerate(opts))
-    lbs = ''.join('<label for="%s%d"%s>%s</label>' % (k, i, ' class="c"' if o == correct else '', E(o)) for i, o in enumerate(opts))
-    return '<div class="q%s">%s<div class="p">%s</div><div class="o">%s</div><div class="sol"><b class="y">Molt bé!</b><b class="n">Quasi!</b> %s</div></div>' % (' big' if big else '', ins, prompt, lbs, sol)
+from comu import q, E, T, shuffled, pagina
 
 def eur(c):  # cèntims -> "3,45 €"
     return ('%d,%02d €' % (c // 100, c % 100)).replace(',00 €', ' €')
-
-def shuffled(a):
-    a = list(a); random.shuffle(a); return a
 
 def opts4(correct, wrongs):
     w = []
@@ -98,21 +90,21 @@ def diners(items):
 apr = []
 for x in random.sample([v for v in range(12, 99) if v % 10], 4) + random.sample([v for v in range(105, 995) if v % 10], 3):
     a = x // 10 * 10; down, up = a, a + 10; r = up if x % 10 >= 5 else down
-    apr.append(q('Arredoneix <b>%d</b> a la <b>desena</b>:%s' % (x, recta(a, 1, x)), [str(down), str(up)], str(r),
-                 '%d està més a prop de <b>%d</b>.%s' % (x, r, ' <i>Si acaba en 5, anem cap amunt.</i>' if x % 10 == 5 else ''), True))
+    apr.append(q(T('Arredoneix <b>%d</b> a la <b>desena</b>:' % x, 'Redondea <b>%d</b> a la <b>decena</b>:' % x) + recta(a, 1, x), [str(down), str(up)], str(r),
+                 T('%d està més a prop de <b>%d</b>.%s' % (x, r, ' <i>Si acaba en 5, anem cap amunt.</i>' if x % 10 == 5 else ''), '%d está más cerca de <b>%d</b>.%s' % (x, r, ' <i>Si acaba en 5, vamos hacia arriba.</i>' if x % 10 == 5 else '')), True))
 for x in random.sample([v for v in range(110, 990) if v % 100 and v % 10 == 0], 2) + random.sample([v for v in range(101, 999) if v % 100 and v % 10], 4):
     a = x // 100 * 100; down, up = a, a + 100; r = up if x % 100 >= 50 else down
-    apr.append(q('Arredoneix <b>%d</b> a la <b>centena</b>:%s' % (x, recta(a, 10, x)), [str(down), str(up)], str(r),
-                 'Mirem les desenes: %d està més a prop de <b>%d</b>.' % (x, r), True))
+    apr.append(q(T('Arredoneix <b>%d</b> a la <b>centena</b>:' % x, 'Redondea <b>%d</b> a la <b>centena</b>:' % x) + recta(a, 10, x), [str(down), str(up)], str(r),
+                 T('Mirem les desenes: %d està més a prop de <b>%d</b>.' % (x, r), 'Miramos las decenas: %d está más cerca de <b>%d</b>.' % (x, r)), True))
 for c in [340, 780, 1250, 960, 2510]:
     lo, hi = c // 100 * 100, c // 100 * 100 + 100; r = hi if c % 100 >= 50 else lo
-    apr.append(q('Arredoneix <b>%s</b> a l\'<b>euro</b> (la unitat) més pròxim:' % eur(c), [eur(lo), eur(hi)], eur(r),
-                 'Si els cèntims són 50 o més, anem cap amunt: <b>%s</b>.' % eur(r), True))
+    apr.append(q(T('Arredoneix <b>%s</b> a l\'<b>euro</b> (la unitat) més pròxim:' % eur(c), 'Redondea <b>%s</b> al <b>euro</b> (la unidad) más cercano:' % eur(c)), [eur(lo), eur(hi)], eur(r),
+                 T('Si els cèntims són 50 o més, anem cap amunt: <b>%s</b>.' % eur(r), 'Si los céntimos son 50 o más, vamos hacia arriba: <b>%s</b>.' % eur(r)), True))
 for (a, b) in [(38, 41), (196, 213), (52, 29)]:
     ra, rb = int(round(a / 10.0 + 1e-9)) * 10, int(round(b / 10.0 + 1e-9)) * 10
-    apr.append(q('Fes un càlcul aproximat arredonint a la desena: <span class="s">%d + %d ≈ ?</span>' % (a, b),
+    apr.append(q(T('Fes un càlcul aproximat arredonint a la desena:', 'Haz un cálculo aproximado redondeando a la decena:') + '<span class="s">%d + %d ≈ ?</span>' % (a, b),
                  opts4(str(ra + rb), [str(ra + rb + 10), str(ra + rb - 10), str(a + b)]), str(ra + rb),
-                 '%d ≈ %d i %d ≈ %d, per tant %d + %d = <b>%d</b>.' % (a, ra, b, rb, ra, rb, ra + rb)))
+                 T('%d ≈ %d i %d ≈ %d, per tant %d + %d = <b>%d</b>.' % (a, ra, b, rb, ra, rb, ra + rb), '%d ≈ %d y %d ≈ %d, por tanto %d + %d = <b>%d</b>.' % (a, ra, b, rb, ra, rb, ra + rb))))
 random.shuffle(apr)
 
 # ---------- 2. Sumes i restes ----------
@@ -120,118 +112,74 @@ ops = []
 for _ in range(6):
     a = random.randint(120, 690); b = random.randint(105, 299)
     s = a + b
-    ops.append(q('Calcula la suma:' + columna(a, b, '+'), opts4(str(s), [str(s - 10), str(s + 10), str(s - 100), str(s + 1)]), str(s),
-                 '%d + %d = <b>%d</b>. <i>Recorda portar-ne una quan passes de 9.</i>' % (a, b, s)))
+    ops.append(q(T('Calcula la suma:', 'Calcula la suma:') + columna(a, b, '+'), opts4(str(s), [str(s - 10), str(s + 10), str(s - 100), str(s + 1)]), str(s),
+                 T('%d + %d = <b>%d</b>. <i>Recorda portar-ne una quan passes de 9.</i>' % (a, b, s), '%d + %d = <b>%d</b>. <i>Recuerda llevarte una cuando pasas de 9.</i>' % (a, b, s))))
 for _ in range(6):
     a = random.randint(400, 950); b = random.randint(108, a - 60)
     r = a - b
-    ops.append(q('Calcula la resta:' + columna(a, b, '−'), opts4(str(r), [str(r + 10), str(r - 10), str(r + 100), str(r - 1)]), str(r),
-                 '%d − %d = <b>%d</b>. <i>Comprova-ho: %d + %d = %d.</i>' % (a, b, r, r, b, a)))
+    ops.append(q(T('Calcula la resta:', 'Calcula la resta:') + columna(a, b, '−'), opts4(str(r), [str(r + 10), str(r - 10), str(r + 100), str(r - 1)]), str(r),
+                 T('%d − %d = <b>%d</b>. <i>Comprova-ho: %d + %d = %d.</i>' % (a, b, r, r, b, a), '%d − %d = <b>%d</b>. <i>Compruébalo: %d + %d = %d.</i>' % (a, b, r, r, b, a))))
 for c, d, u in [(2, 3, 5), (1, 4, 7), (3, 0, 6), (2, 6, 0)]:
     v = c * 100 + d * 10 + u
-    ops.append(q('Quin número representen els blocs?' + blocs(c, d, u) + '<span class="h">Quadrat = centena (100) · barra = desena (10) · quadradet = unitat (1)</span>',
+    ops.append(q(T('Quin número representen els blocs?', '¿Qué número representan los bloques?') + blocs(c, d, u) + '<span class="h">' + T('Quadrat = centena (100) · barra = desena (10) · quadradet = unitat (1)', 'Cuadrado = centena (100) · barra = decena (10) · cuadradito = unidad (1)') + '</span>',
                  opts4(str(v), [str(c * 100 + u * 10 + d), str(c + d * 10 + u * 100), str(v + 10)]), str(v),
-                 '%d centenes, %d desenes i %d unitats = <b>%d</b>.' % (c, d, u, v)))
-probs = [('Maria té 245 cromos i la seua amiga li'"'"'n regala 138. Quants en té ara?', 245 + 138, [245 + 128, 245 + 148, 245 - 138]),
-         ('En un partit de futbol hi havia 520 persones i se'"'"'n van anar 185. Quantes en queden?', 520 - 185, [520 - 175, 520 - 195, 520 + 185]),
-         ('El col·legi té 312 xiquets i 297 xiquetes. Quants alumnes hi ha en total?', 312 + 297, [312 + 287, 312 + 307, 312 - 297]),
-         ('Un llibre té 400 pàgines. Maria n'"'"'ha llegit 156. Quantes li'"'"'n falten?', 400 - 156, [400 - 146, 400 - 166, 400 + 156])]
-for t, ans, wr in probs:
-    ops.append(q('Problema: <span class="s">%s</span>' % E(t), opts4(str(ans), [str(w) for w in wr]), str(ans), 'La resposta és <b>%d</b>.' % ans))
+                 T('%d centenes, %d desenes i %d unitats = <b>%d</b>.' % (c, d, u, v), '%d centenas, %d decenas y %d unidades = <b>%d</b>.' % (c, d, u, v))))
+probs = [(('Maria té 245 cromos i la seua amiga li\'n regala 138. Quants en té ara?', 'María tiene 245 cromos y su amiga le regala 138. ¿Cuántos tiene ahora?'), 245 + 138, [245 + 128, 245 + 148, 245 - 138]),
+         (('En un partit de futbol hi havia 520 persones i se\'n van anar 185. Quantes en queden?', 'En un partido de fútbol había 520 personas y se fueron 185. ¿Cuántas quedan?'), 520 - 185, [520 - 175, 520 - 195, 520 + 185]),
+         (('El col·legi té 312 xiquets i 297 xiquetes. Quants alumnes hi ha en total?', 'El colegio tiene 312 niños y 297 niñas. ¿Cuántos alumnos hay en total?'), 312 + 297, [312 + 287, 312 + 307, 312 - 297]),
+         (('Un llibre té 400 pàgines. Maria n\'ha llegit 156. Quantes li\'n falten?', 'Un libro tiene 400 páginas. María ha leído 156. ¿Cuántas le faltan?'), 400 - 156, [400 - 146, 400 - 166, 400 + 156])]
+for (va, es), ans, wr in probs:
+    ops.append(q(T('Problema:', 'Problema:') + '<span class="s">' + T(E(va), E(es)) + '</span>', opts4(str(ans), [str(w) for w in wr]), str(ans), T('La resposta és <b>%d</b>.' % ans, 'La respuesta es <b>%d</b>.' % ans)))
 random.shuffle(ops)
 
 # ---------- 3. Diners ----------
 din = []
 for items in [[200, 100, 50], [500, 200, 20, 10], [1000, 500, 100, 50, 20], [100, 50, 20, 5], [2000, 1000, 200], [500, 50, 50, 10, 2]]:
-    t = sum(items)
-    din.append(q('Quants diners hi ha?' + diners(items), opts4(eur(t), [eur(t + 10), eur(t - 10), eur(t + 100)]), eur(t),
-                 'Sumem: %s = <b>%s</b>.' % (' + '.join(eur(v) for v in sorted(items, reverse=True)), eur(t))))
+    t = sum(items); suma = ' + '.join(eur(v) for v in sorted(items, reverse=True))
+    din.append(q(T('Quants diners hi ha?', '¿Cuánto dinero hay?') + diners(items), opts4(eur(t), [eur(t + 10), eur(t - 10), eur(t + 100)]), eur(t),
+                 T('Sumem: %s = <b>%s</b>.' % (suma, eur(t)), 'Sumamos: %s = <b>%s</b>.' % (suma, eur(t)))))
+def nom(v):
+    if v in BILL: return BILL[v][0]
+    if v >= 100: return eur(v)
+    return ('%d cèntims' % v, '%d céntimos' % v)
+def txt(o, i): return o[i] if isinstance(o, tuple) else o
 for a, b in [(50, 100), (20, 10), (200, 50), (500, 200), (1000, 2000)]:
-    hi = max(a, b)
-    lab = lambda v: (BILL[v][0] if v in BILL else eur(v)) if v >= 100 else '%d cèntims' % v
-    din.append(q('Quina val més?<span class="pair">' + diners([a]) + '<b class="vs">o</b>' + diners([b]) + '</span>', shuffled([lab(a), lab(b)]), lab(hi), 'Val més <b>%s</b>.' % lab(hi), True))
-for t, ans, wr in [('Quantes monedes de 50 cèntims fan 1 euro?', '2', ['5', '10', '50']),
-                   ('Quantes monedes de 10 cèntims fan 1 euro?', '10', ['5', '100', '20']),
-                   ('Quantes monedes de 1 euro fan un bitllet de 5 euros?', '5', ['2', '10', '50']),
-                   ('Quants cèntims té 1 euro?', '100', ['10', '50', '1000']),
-                   ('Quants bitllets de 10 € necessites per a tindre 50 €?', '5', ['10', '2', '4'])]:
-    din.append(q(E(t), shuffled([ans] + wr), ans, 'La resposta és <b>%s</b>.' % ans))
-for t, preu, paga in [('Maria compra un llapis de colors', 135, 200), ('Compres una pilota', 760, 1000),
-                      ('Compres un entrepà', 240, 500), ('Compres un conte', 1250, 2000)]:
+    hi = nom(max(a, b))
+    din.append(q(T('Quina val més?', '¿Cuál vale más?') + '<span class="pair">' + diners([a]) + '<b class="vs">' + T('o', 'o') + '</b>' + diners([b]) + '</span>', shuffled([nom(a), nom(b)]), hi,
+                 T('Val més <b>%s</b>.' % txt(hi, 0), 'Vale más <b>%s</b>.' % txt(hi, 1)), True))
+for va, es, ans, wr in [('Quantes monedes de 50 cèntims fan 1 euro?', '¿Cuántas monedas de 50 céntimos hacen 1 euro?', '2', ['5', '10', '50']),
+                        ('Quantes monedes de 10 cèntims fan 1 euro?', '¿Cuántas monedas de 10 céntimos hacen 1 euro?', '10', ['5', '100', '20']),
+                        ('Quantes monedes de 1 euro fan un bitllet de 5 euros?', '¿Cuántas monedas de 1 euro hacen un billete de 5 euros?', '5', ['2', '10', '50']),
+                        ('Quants cèntims té 1 euro?', '¿Cuántos céntimos tiene 1 euro?', '100', ['10', '50', '1000']),
+                        ('Quants bitllets de 10 € necessites per a tindre 50 €?', '¿Cuántos billetes de 10 € necesitas para tener 50 €?', '5', ['10', '2', '4'])]:
+    din.append(q(T(E(va), E(es)), shuffled([ans] + wr), ans, T('La resposta és <b>%s</b>.' % ans, 'La respuesta es <b>%s</b>.' % ans)))
+for (va, es), preu, paga in [(('Maria compra uns llapis de colors', 'María compra unos lápices de colores'), 135, 200), (('Compres una pilota', 'Compras una pelota'), 760, 1000),
+                             (('Compres un entrepà', 'Compras un bocadillo'), 240, 500), (('Compres un conte', 'Compras un cuento'), 1250, 2000)]:
     tor = paga - preu
-    din.append(q('%s per <b>%s</b> i pagues amb <b>%s</b>. Quant et tornen?' % (E(t), eur(preu), eur(paga)), opts4(eur(tor), [eur(tor + 10), eur(tor - 10), eur(tor + 100)]), eur(tor),
-                 '%s − %s = <b>%s</b>.' % (eur(paga), eur(preu), eur(tor))))
-for t, a, b in [('Una samarreta costa 12 € i uns pantalons 9 €. Quant costa tot?', 1200, 900), ('Un gelat costa 2,50 € i un suc 1,20 €. Quant pagues?', 250, 120)]:
-    din.append(q(E(t), opts4(eur(a + b), [eur(a + b + 100), eur(a + b - 10), eur(a + b + 10)]), eur(a + b), '%s + %s = <b>%s</b>.' % (eur(a), eur(b), eur(a + b))))
+    din.append(q(T('%s per <b>%s</b> i pagues amb <b>%s</b>. Quant et tornen?' % (E(va), eur(preu), eur(paga)), '%s por <b>%s</b> y pagas con <b>%s</b>. ¿Cuánto te devuelven?' % (E(es), eur(preu), eur(paga))),
+                 opts4(eur(tor), [eur(tor + 10), eur(tor - 10), eur(tor + 100)]), eur(tor), '%s − %s = <b>%s</b>.' % (eur(paga), eur(preu), eur(tor))))
+for va, es, a, b in [('Una samarreta costa 12 € i uns pantalons 9 €. Quant costa tot?', 'Una camiseta cuesta 12 € y unos pantalones 9 €. ¿Cuánto cuesta todo?', 1200, 900),
+                     ('Un gelat costa 2,50 € i un suc 1,20 €. Quant pagues?', 'Un helado cuesta 2,50 € y un zumo 1,20 €. ¿Cuánto pagas?', 250, 120)]:
+    din.append(q(T(E(va), E(es)), opts4(eur(a + b), [eur(a + b + 100), eur(a + b - 10), eur(a + b + 10)]), eur(a + b), '%s + %s = <b>%s</b>.' % (eur(a), eur(b), eur(a + b))))
 random.shuffle(din)
 
-SEC = [('aprox', 'Aproximar', 'Per a arredonir mirem la xifra de la dreta: si és <b>0, 1, 2, 3 o 4</b> anem cap avall; si és <b>5, 6, 7, 8 o 9</b>, cap amunt. Exemple: <b>47 → 50</b>, <b>342 → 300</b>, <b>3,70 € → 4 €</b>.', apr),
-       ('ops', 'Sumes i restes', 'Posa les xifres en columna: <b>unitats sota unitats</b>, desenes sota desenes. Comença sempre per la dreta (les unitats).', ops),
-       ('diners', 'Diners', '<b>1 euro = 100 cèntims</b>. Monedes: 1c, 2c, 5c, 10c, 20c, 50c, 1 € i 2 €. Bitllets: 5 €, 10 €, 20 €, 50 €...', din)]
+SEC = [('aprox', ('Aproximar', 'Aproximar'),
+        ('Per a arredonir mirem la xifra de la dreta: si és <b>0, 1, 2, 3 o 4</b> anem cap avall; si és <b>5, 6, 7, 8 o 9</b>, cap amunt. Exemple: <b>47 → 50</b>, <b>342 → 300</b>, <b>3,70 € → 4 €</b>.',
+         'Para redondear miramos la cifra de la derecha: si es <b>0, 1, 2, 3 o 4</b> vamos hacia abajo; si es <b>5, 6, 7, 8 o 9</b>, hacia arriba. Ejemplo: <b>47 → 50</b>, <b>342 → 300</b>, <b>3,70 € → 4 €</b>.'), apr),
+       ('ops', ('Sumes i restes', 'Sumas y restas'),
+        ('Posa les xifres en columna: <b>unitats sota unitats</b>, desenes sota desenes. Comença sempre per la dreta (les unitats).',
+         'Pon las cifras en columna: <b>unidades debajo de unidades</b>, decenas debajo de decenas. Empieza siempre por la derecha (las unidades).'), ops),
+       ('diners', ('Diners', 'Dinero'),
+        ('<b>1 euro = 100 cèntims</b>. Monedes: 1c, 2c, 5c, 10c, 20c, 50c, 1 € i 2 €. Bitllets: 5 €, 10 €, 20 €, 50 €...',
+         '<b>1 euro = 100 céntimos</b>. Monedas: 1c, 2c, 5c, 10c, 20c, 50c, 1 € y 2 €. Billetes: 5 €, 10 €, 20 €, 50 €...'), din)]
 
-css = '''
-body{margin:0;background:#fff8ec;color:#1c2a3a;font-family:"Avenir Next","Trebuchet MS",Helvetica,Arial,sans-serif;font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%;counter-reset:total}
-.head{background:#16325c;background:-webkit-linear-gradient(top,#0e2245,#2a5a9a);background:linear-gradient(to bottom,#0e2245,#2a5a9a);color:#fff;padding:18px 16px 14px;text-align:center}
-.back{color:#fff;display:block;margin-bottom:8px;font-size:17px}
-h1{margin:0 0 10px;font-size:34px;line-height:1.1}
-h1 span{color:#ffc93c}
-.nav a{display:inline-block;background:#ffc93c;color:#16325c;text-decoration:none;font-weight:bold;padding:10px 14px;margin:4px;border-radius:12px}
-.wrap{max-width:820px;margin:0 auto;padding:10px 14px 90px}
-form{counter-reset:sec;margin:0}
-h2{font-size:28px;margin:28px 0 8px;color:#16325c}
-.rule{background:#e6eefb;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:17px}
-.q{background:#fff;border-radius:18px;padding:14px 16px 12px;margin:0 0 14px;border:2px solid #e3e9f3}
-.q input{position:absolute;left:-9999px}
-.p{font-size:20px;margin-bottom:10px}
-.h{display:block;font-size:15px;color:#5a6878;margin-top:4px}
-.s{display:block;font-size:23px;margin-top:4px}
-.fig{display:block;max-width:100%;height:auto;margin:8px 0 2px}
-.pair{display:block;margin:6px 0}.pair .fig{display:inline-block;vertical-align:middle;margin:0}.vs{display:inline-block;margin:0 12px;color:#8a95a3;vertical-align:middle}
+import comu
+comu.css += """.fig{display:block;max-width:100%;height:auto;margin:8px 0 2px}
 .col{font-family:"Courier New",Courier,monospace;font-size:30px;font-weight:bold;border-collapse:collapse;margin:8px 0 4px 10px}
 .col td{padding:0 4px;text-align:right;white-space:pre}
 .col .ln{border-top:3px solid #16325c;height:2px;padding:0}
 .col .r{color:#ff6b4a}
-.o label{display:inline-block;cursor:pointer;background:#fff;border:3px solid #d8e0ec;border-radius:14px;padding:10px 16px;margin:0 8px 8px 0;font-size:22px;font-weight:bold;min-width:60px;text-align:center}
-.big .o label{font-size:28px;min-width:110px;padding:12px 20px}
-.sol{display:none;font-size:18px;margin-top:4px}
-.sol i{color:#5a6878}
-.sol .y,.sol .n{display:none;margin-right:6px}
-.y{color:#1f9d55}.n{color:#d63b2a}
-input:checked ~ .sol{display:block}
-input.ok:checked ~ .sol .y{display:inline}
-input.ko:checked ~ .sol .n{display:inline}
-input:checked ~ .o label.c{background:#1f9d55;border-color:#1f9d55;color:#fff}
-input.ok:checked{counter-increment:sec total}
-.res{background:#16325c;color:#fff;border-radius:16px;padding:14px 16px;font-size:20px;text-align:center}
-.res:after{content:counter(sec);font-size:30px;font-weight:bold;color:#ffc93c;margin:0 6px}
-.reset{-webkit-appearance:none;border:0;background:#ff6b4a;color:#fff;font-size:18px;font-weight:bold;padding:12px 20px;border-radius:14px;margin-top:10px;font-family:inherit}
-.score{position:fixed;left:0;right:0;bottom:0;background:#16325c;color:#fff;text-align:center;padding:10px;font-size:18px;font-weight:bold}
-.score:after{content:counter(total);color:#ffc93c;font-size:24px;margin-left:6px}
-@media (max-width:520px){body{font-size:17px}h1{font-size:28px}.nav a{padding:8px 10px;margin:3px;font-size:15px}.q{padding:12px}.p{font-size:18px}.s{font-size:20px}.col{font-size:26px}.o label{font-size:19px;padding:8px 12px;min-width:50px}.big .o label{font-size:23px;min-width:90px;padding:10px 14px}}
-'''
-for i in range(4):
-    css += 'input.ko:nth-of-type(%d):checked ~ .o label:nth-of-type(%d){background:#d63b2a;border-color:#d63b2a;color:#fff}\n' % (i + 1, i + 1)
-
-tot = sum(len(s[3]) for s in SEC)
-nav = ''.join('<a href="#%s">%s</a>' % (s[0], s[1]) for s in SEC)
-body = ''.join('<form id="%s"><h2>%s</h2><div class="rule">%s</div>%s<div class="res">Encerts en «%s» (de %d):</div><input type="reset" class="reset" value="Esborra i torna a començar"></form>'
-               % (sid, name, rule, ''.join(qs), name, len(qs)) for sid, name, rule, qs in SEC)
-page = '''<!DOCTYPE html>
-<html lang="ca">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matemàtiques · 3r de Primària</title>
-<style>%s</style>
-</head>
-<body>
-<div class="head"><a href="../index.html" class="back">&larr; Tornar a la portada</a><h1>Matemàtiques · <span>3r de Primària</span></h1><div class="nav">%s</div></div>
-<div class="wrap">
-<div class="rule" style="margin-top:14px">Toca la resposta correcta. Si encertes es posa <b class="y">verd</b>; si no, et diu la bona. Baix de tot vas veient els teus encerts.</div>
-%s
-</div>
-<div class="score">Encerts totals (de %d):</div>
-</body>
-</html>''' % (css, nav, body, tot)
-open(OUT, 'w').write(page)
-print(tot)
+.pair{display:block;margin:6px 0}.pair .fig{display:inline-block;vertical-align:middle;margin:0}.vs{display:inline-block;margin:0 12px;color:#8a95a3;vertical-align:middle}
+@media (max-width:520px){.col{font-size:26px}}
+"""
+print(pagina('Matemàtiques · 3r de Primària', T('Matemàtiques · <span>3r de Primària</span>', 'Matemáticas · <span>3º de Primaria</span>'), SEC, OUT))
